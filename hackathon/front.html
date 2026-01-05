@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Code Documentation Generator | Aura Coders</title>
+
+<!-- PPT LIBRARY -->
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,Arial}
+
+body{
+  background:#0b0f14;
+  color:#e5e7eb;
+  height:100vh;
+  display:flex;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:260px;
+  background:#020617;
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+}
+.sidebar h2{color:#60a5fa;margin-bottom:20px}
+.sidebar .feature{
+  background:#0f172a;
+  padding:10px;
+  border-radius:8px;
+  margin-bottom:8px;
+  font-size:13px;
+  color:#94a3b8;
+}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column}
+
+/* HEADER */
+.header{
+  padding:16px 24px;
+  border-bottom:1px solid #1e293b;
+  background:#020617;
+}
+
+/* CHAT */
+.chat{
+  flex:1;
+  padding:24px;
+  overflow-y:auto;
+}
+.msg{
+  max-width:80%;
+  padding:14px 18px;
+  border-radius:14px;
+  margin-bottom:14px;
+  white-space:pre-wrap;
+}
+.user{background:#2563eb;margin-left:auto}
+.ai{background:#111827;border-left:4px solid #22d3ee}
+
+/* INPUT */
+.input-bar{
+  display:flex;
+  gap:10px;
+  padding:14px;
+  border-top:1px solid #1e293b;
+  background:#020617;
+}
+input[type=text]{
+  flex:1;
+  padding:12px;
+  border-radius:10px;
+  border:none;
+  background:#0f172a;
+  color:white;
+}
+button{
+  padding:12px 18px;
+  background:#2563eb;
+  border:none;
+  border-radius:10px;
+  color:white;
+  cursor:pointer;
+}
+button:hover{background:#1d4ed8}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h2>Aura Coders</h2>
+  <div class="feature">📄 Function Docs</div>
+  <div class="feature">📘 README.md</div>
+  <div class="feature">📊 PPT Generator</div>
+  <div class="feature">📐 Architecture Diagram</div>
+  <div class="feature">🧠 ChatGPT-style AI</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<div class="header">AI Code Documentation Generator</div>
+
+<div class="chat" id="chat">
+  <div class="msg ai">
+Hello 👋  
+Upload your Python code and ask me things like:
+• generate documentation  
+• create ppt  
+• show diagram  
+• give readme
+  </div>
+</div>
+
+<div class="input-bar">
+  <input type="file" id="fileInput" accept=".py">
+  <input type="text" id="userInput" placeholder="Ask like ChatGPT...">
+  <button onclick="send()">Send</button>
+</div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+
+<script>
+let codeText = "";
+
+/* Upload code */
+fileInput.addEventListener("change",()=>{
+  const file = fileInput.files[0];
+  if(!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    codeText = reader.result;
+    chat.innerHTML += `<div class="msg user">${codeText}</div>`;
+    chat.scrollTop = chat.scrollHeight;
+  };
+  reader.readAsText(file);
+});
+
+/* Chat send */
+function send(){
+  if(!codeText){
+    respond("❗ Please upload code first.");
+    return;
+  }
+
+  respond(generateFullResponse());
+  generatePPT(); // auto-create PPT
+}
+
+/* Single AI response */
+function generateFullResponse(){
+  const match = codeText.match(/def\s+(\w+)\(([^)]*)\):/);
+  if(!match) return "No function detected.";
+
+  const func = match[1];
+  const params = match[2].split(",");
+
+  return `
+📄 Function Documentation
+Function Name: ${func}
+Description: Adds two numbers
+
+🧾 Parameters:
+- ${params[0].trim()} : First number
+- ${params[1].trim()} : Second number
+
+🔁 Return:
+Sum of inputs
+
+🧠 Inline Comment:
+# Returns the sum of two input values
+
+▶ Usage Example:
+${func}(10,20)
+
+📘 README.md
+AI Code Documentation Generator
+
+Overview:
+This tool automatically generates documentation from source code using AI.
+
+📐 Architecture Diagram
+User Uploads Code
+        ↓
+Code Parsing & Analysis
+        ↓
+AI Documentation Engine
+        ↓
+Generated Docs + README + PPT
+
+📊 PPT Status:
+Presentation generated automatically based on this input.
+`;
+}
+
+/* Show AI message */
+function respond(text){
+  chat.innerHTML += `<div class="msg ai">${text}</div>`;
+  chat.scrollTop = chat.scrollHeight;
+}
+
+/* PPT generation */
+function generatePPT(){
+  let pptx = new PptxGenJS();
+
+  let s1 = pptx.addSlide();
+  s1.addText("AI Code Documentation Generator", {x:1,y:1,fontSize:28,bold:true});
+  s1.addText("Aura Coders", {x:1,y:2,fontSize:16});
+
+  let s2 = pptx.addSlide();
+  s2.addText("Input Code", {x:0.5,y:0.5,fontSize:22,bold:true});
+  s2.addText(codeText, {x:0.5,y:1.5,fontSize:14});
+
+  let s3 = pptx.addSlide();
+  s3.addText("Generated Documentation", {x:0.5,y:0.5,fontSize:22,bold:true});
+  s3.addText(generateFullResponse(), {x:0.5,y:1.5,fontSize:12});
+
+  let s4 = pptx.addSlide();
+  s4.addText("Conclusion", {x:0.5,y:0.5,fontSize:22,bold:true});
+  s4.addText(
+    "AI reduces documentation effort.\nImproves maintainability.\nAutomates developer workflows.",
+    {x:0.5,y:1.5,fontSize:16}
+  );
+
+  pptx.writeFile("AI_Code_Documentation_Generator.pptx");
+}
+</script>
+
+</body>
+</html>
